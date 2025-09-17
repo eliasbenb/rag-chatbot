@@ -1,0 +1,62 @@
+"""Chat UI component."""
+
+import streamlit as st
+
+from frontend.api.client import ApiClient
+
+__all__ = ["render_chat"]
+
+
+def _render_context(ctx: list) -> None:
+    """Render retrieved context chunks in an expander."""
+    if not ctx:
+        return
+
+    with st.expander("Retrieved context", expanded=False):
+        for i, c in enumerate(ctx, start=1):
+            score = f" (score: {c.score:.3f})" if hasattr(c, "score") else ""
+            src = f" — {c.source}" if getattr(c, "source", None) else ""
+            st.markdown(f"**{i}.** {c.text}{src}{score}")
+
+
+def render_chat(client: ApiClient, show_context: bool) -> str | None:
+    """Render the main chat interface.
+
+    Args:
+        client (ApiClient): The API client to use for chat requests.
+        show_context (bool): Whether to show retrieved context with answers.
+
+    Returns:
+        str | None: The user prompt if a new message was sent, else None.
+    """
+    st.subheader("Chat")
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    # Display all messages
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if show_context and msg.get("role") == "assistant" and msg.get("context"):
+                _render_context(msg["context"])
+
+    prompt = st.chat_input("Ask a question about your data...")
+    if not prompt:
+        return None
+
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    resp = client.chat(prompt)
+
+    with st.chat_message("assistant"):
+        st.markdown(resp.response)
+        if show_context:
+            _render_context(resp.context)
+
+    st.session_state.messages.append(
+        {"role": "assistant", "content": resp.response, "context": resp.context}
+    )
+    return prompt
