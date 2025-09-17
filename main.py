@@ -26,9 +26,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-app.include_router(router, prefix="/api/v1")
-
+app.include_router(router)
 
 if __name__ == "__main__":
     uvicorn.run(app, host=settings.web_host, port=settings.web_port)
