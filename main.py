@@ -2,8 +2,10 @@
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src import __version__
+from src.routes import router
 
 app = FastAPI(
     title="RAG Chatbot",
@@ -13,6 +15,16 @@ app = FastAPI(
     ),
     version=__version__,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(router, prefix="/api/v1")
 
 
 if __name__ == "__main__":
