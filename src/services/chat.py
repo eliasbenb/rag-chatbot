@@ -44,6 +44,8 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str]:
         """
     ).strip()
 
+    # TODO: Citations? Formatting?
+
     context_block = _format_context(ctx)
     user_prompt = f"Context:\n{context_block}\n\nQuestion: {query}"
 
@@ -63,5 +65,7 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str]:
         temperature=0.2,
     )
     answer = completion.choices[0].message.content or ""
+
+    # TODO: Store chat history? User auth/accounts?
 
     return {"response": answer, "context": ctx}
