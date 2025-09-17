@@ -53,6 +53,11 @@ class Settings(BaseSettings):
         description="Directory to persist Chroma vector store data",
     )
 
+    uploads_dir: Path = Field(
+        default=Path("uploads"),
+        description="Directory to persist uploaded/ingested source files",
+    )
+
     openai_base_url: str | None = Field(
         default=None,
         description="Base URL for an OpenAI API compatible endpoint",

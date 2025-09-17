@@ -6,7 +6,11 @@ import httpx
 
 from src.routes.api.v1.chat import ChatResponse
 from src.routes.api.v1.health import HealthResponse
-from src.routes.api.v1.ingest import IngestResponse
+from src.routes.api.v1.ingest import (
+    IngestDeleteResponse,
+    IngestListResponse,
+    IngestResponse,
+)
 
 __all__ = ["ApiClient"]
 
@@ -93,3 +97,38 @@ class ApiClient:
             r = self._client.post(self._url("ingest/file"), files=files)
         r.raise_for_status()
         return IngestResponse.model_validate_json(r.content)
+
+    def list_ingests(self) -> IngestListResponse:
+        """List distinct sources and their chunk counts from the vector store.
+
+        Returns:
+            IngestListResponse: The list of sources and their chunk counts.
+        """
+        r = self._client.get(self._url("ingest/list"))
+        r.raise_for_status()
+        return IngestListResponse.model_validate_json(r.content)
+
+    def delete_by_source(self, source: str) -> IngestDeleteResponse:
+        """Delete all chunks with the given source metadata.
+
+        Args:
+            source (str): The source metadata to delete.
+
+        Returns:
+            IngestDeleteResponse: The result of the delete operation.
+        """
+        r = self._client.delete(
+            self._url("ingest/by-source"), params={"source": source}
+        )
+        r.raise_for_status()
+        return IngestDeleteResponse.model_validate_json(r.content)
+
+    def delete_all(self) -> IngestDeleteResponse:
+        """Delete all chunks from the vector store.
+
+        Returns:
+            IngestDeleteResponse: The result of the delete operation.
+        """
+        r = self._client.delete(self._url("ingest/all"))
+        r.raise_for_status()
+        return IngestDeleteResponse.model_validate_json(r.content)

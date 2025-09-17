@@ -7,6 +7,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 ENV PYTHONPATH=/opt/venv/lib/python3.13/site-packages \
     PYTHONUNBUFFERED=1 \
     RAG_CHROMA_PERSIST_DIR=/config/chroma \
+    RAG_UPLOADS_DIR=/config/uploads \
     RAG_WEB_HOST=0.0.0.0 \
     RAG_WEB_PORT=5460 \
     STREAMLIT_SERVER_PORT=8501 \
