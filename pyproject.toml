@@ -1,0 +1,55 @@
+[project]
+name = "rag-chatbot"
+version = "0.1.0"
+description = "RAG Chatbot for CS 1980 at the University of Pittsburgh, sponsored by CGI"
+readme = "README.md"
+requires-python = ">=3.13"
+
+authors = [
+    { name = "Elias Benbourenane", email = "eliasbenbourenane@gmail.com" },
+    { name = "Austin Bustos", email = "ASB218@pitt.edu" },
+    { name = "Weini Xie He", email = "WEX59@pitt.edu" },
+    { name = "Roshni Singh", email = "ROS184@pitt.edu" },
+]
+
+dependencies = [
+    "fastapi>=0.116.2",
+    "streamlit>=1.49.1",
+    "uvicorn[standard]>=0.35.0",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.13.0"]
+
+[project.urls]
+Issues = "https://github.com/pitt-cs1980-rag-chatbot/rag-chatbot/issues"
+Source = "https://github.com/pitt-cs1980-rag-chatbot/rag-chatbot"
+
+[tool.ruff]
+include = ["pyproject.toml", "**/*.py"]
+indent-width = 4
+line-length = 88
+
+[tool.ruff.format]
+docstring-code-format = true
+indent-style = "space"
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "UP", "B", "SIM", "I", "D", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Cookie",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+    "fastapi.Security",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
