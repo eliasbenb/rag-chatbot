@@ -90,6 +90,14 @@ class Settings(BaseSettings):
         default=LogLevel.INFO,
         description="Logging level",
     )
+    web_host: str = Field(
+        default="0.0.0.0",
+        description="Host for the web server",
+    )
+    web_port: int = Field(
+        default=5460,
+        description="Port for the web server",
+    )
 
 
 @lru_cache(maxsize=1)

@@ -5,7 +5,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src import __version__
+from src.config.settings import get_settings
 from src.routes import router
+
+settings = get_settings()
 
 app = FastAPI(
     title="RAG Chatbot",
@@ -28,4 +31,4 @@ app.include_router(router, prefix="/api/v1")
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=5460)
+    uvicorn.run(app, host=settings.web_host, port=settings.web_port)
