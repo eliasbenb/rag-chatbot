@@ -99,7 +99,8 @@ async def ingest_file_endpoint(file: UploadFile = File(...)) -> IngestResponse:
     content = await file.read()
     target.write_bytes(content)
 
-    count = ingest_files([target])
+    # Use the original filename as the source name (not the incremented filename)
+    count = ingest_files([target], source_name=original_name)
 
     return IngestResponse(chunks_added=count)
 

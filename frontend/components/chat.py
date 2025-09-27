@@ -4,10 +4,10 @@ import streamlit as st
 
 from frontend.api.client import ApiClient
 
-__all__ = ["render_chat"]
+__all__ = ["render_chat", "render_context"]
 
 
-def _render_context(ctx: list) -> None:
+def render_context(ctx: list) -> None:
     """Render retrieved context chunks in an expander."""
     if not ctx:
         return
@@ -19,15 +19,12 @@ def _render_context(ctx: list) -> None:
             st.markdown(f"**{i}.** {c.text}{src}{score}")
 
 
-def render_chat(client: ApiClient, show_context: bool) -> str | None:
+def render_chat(client: ApiClient, show_context: bool) -> None:
     """Render the main chat interface.
 
     Args:
         client (ApiClient): The API client to use for chat requests.
         show_context (bool): Whether to show retrieved context with answers.
-
-    Returns:
-        str | None: The user prompt if a new message was sent, else None.
     """
     st.subheader("Chat")
 
@@ -39,24 +36,38 @@ def render_chat(client: ApiClient, show_context: bool) -> str | None:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
             if show_context and msg.get("role") == "assistant" and msg.get("context"):
-                _render_context(msg["context"])
+                render_context(msg["context"])
 
-    prompt = st.chat_input("Ask a question about your data...")
-    if not prompt:
-        return None
-
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
-
-    resp = client.chat(prompt)
-
-    with st.chat_message("assistant"):
-        st.markdown(resp.response)
-        if show_context:
-            _render_context(resp.context)
-
-    st.session_state.messages.append(
-        {"role": "assistant", "content": resp.response, "context": resp.context}
+    # Show chat input only if there are no messages yet, or if the last message is from assistant
+    show_input = (
+        not st.session_state.messages or 
+        st.session_state.messages[-1]["role"] == "assistant"
     )
-    return prompt
+    
+    if show_input:
+        st.markdown("---")
+        prompt = st.chat_input("Ask a question about your data...")
+        
+        if prompt:
+            # Add user message to chat history
+            st.session_state.messages.append({"role": "user", "content": prompt})
+            with st.chat_message("user"):
+                st.markdown(prompt)
+            
+            # Handle the API call with spinner
+            with st.spinner("Thinking..."):
+                try:
+                    resp = client.chat(prompt)
+                except Exception as e:
+                    st.error(f"Chat request failed: {e}")
+                    return
+            
+            # Add assistant response to chat history
+            with st.chat_message("assistant"):
+                st.markdown(resp.response)
+                if show_context:
+                    render_context(resp.context)
+            
+            st.session_state.messages.append(
+                {"role": "assistant", "content": resp.response, "context": resp.context}
+            )

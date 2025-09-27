@@ -80,11 +80,12 @@ class ApiClient:
         r.raise_for_status()
         return IngestResponse.model_validate_json(r.content)
 
-    def ingest_file(self, file_path: Path) -> IngestResponse:
+    def ingest_file(self, file_path: Path, original_name: str = None) -> IngestResponse:
         """Ingest a file by uploading multipart form-data.
 
         Args:
             file_path (Path): Path to the file to ingest.
+            original_name (str, optional): Original filename to use as source name.
 
         Returns:
             IngestResponse: The number of chunks ingested.
@@ -93,7 +94,8 @@ class ApiClient:
             httpx.HTTPError: If the request fails or returns a non-2xx status code.
         """
         with file_path.open("rb") as f:
-            files = {"file": (file_path.name, f, "application/octet-stream")}
+            filename = original_name or file_path.name
+            files = {"file": (filename, f, "application/octet-stream")}
             r = self._client.post(self._url("ingest/file"), files=files)
         r.raise_for_status()
         return IngestResponse.model_validate_json(r.content)
