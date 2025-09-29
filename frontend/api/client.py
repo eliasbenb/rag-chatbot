@@ -4,7 +4,7 @@ from pathlib import Path
 
 import httpx
 
-from src.routes.api.v1.chat import ChatResponse
+from src.routes.api.v1.chat import ChatResponse, Citation
 from src.routes.api.v1.health import HealthResponse
 from src.routes.api.v1.ingest import (
     IngestDeleteResponse,

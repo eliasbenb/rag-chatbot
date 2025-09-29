@@ -3,8 +3,9 @@
 import streamlit as st
 
 from frontend.api.client import ApiClient
+from src.routes.api.v1.chat import Citation
 
-__all__ = ["render_chat", "render_context"]
+__all__ = ["render_chat", "render_context", "render_citations"]
 
 
 def render_context(ctx: list) -> None:
@@ -17,6 +18,27 @@ def render_context(ctx: list) -> None:
             score = f" (score: {c.score:.3f})" if hasattr(c, "score") else ""
             src = f" — {c.source}" if getattr(c, "source", None) else ""
             st.markdown(f"**{i}.** {c.text}{src}{score}")
+
+
+def render_citations(citations: list[Citation]) -> None:
+    """Render structured citations with numbered references and source information."""
+    if not citations:
+        return
+
+    with st.expander("📚 Sources", expanded=True):
+        st.markdown("**References:**")
+        
+        for citation in citations:
+            with st.container():
+                # Create a clean citation format
+                citation_text = f'**{citation.citation_number}.** "{citation.quoted_text}"'
+                
+                source_info = f"({citation.source})"
+                
+                st.markdown(citation_text)
+                st.caption(source_info)
+                
+                st.markdown("")
 
 
 def render_chat(client: ApiClient, show_context: bool) -> None:
@@ -35,8 +57,11 @@ def render_chat(client: ApiClient, show_context: bool) -> None:
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
-            if show_context and msg.get("role") == "assistant" and msg.get("context"):
-                render_context(msg["context"])
+            if show_context and msg.get("role") == "assistant":
+                if msg.get("citations"):
+                    render_citations(msg["citations"])
+                if msg.get("context"):
+                    render_context(msg["context"])
 
     # Show chat input only if there are no messages yet, or if the last message is from assistant
     show_input = (
@@ -66,8 +91,15 @@ def render_chat(client: ApiClient, show_context: bool) -> None:
             with st.chat_message("assistant"):
                 st.markdown(resp.response)
                 if show_context:
+                    if resp.citations:
+                        render_citations(resp.citations)
                     render_context(resp.context)
             
             st.session_state.messages.append(
-                {"role": "assistant", "content": resp.response, "context": resp.context}
+                {
+                    "role": "assistant", 
+                    "content": resp.response, 
+                    "context": resp.context,
+                    "citations": resp.citations
+                }
             )

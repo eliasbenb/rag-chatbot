@@ -6,7 +6,11 @@ from textwrap import dedent
 from openai import OpenAI
 
 from src.config.settings import get_settings
-from src.services.retrieval import RetrievedChunk, retrieve
+from src.services.retrieval import (
+    RetrievedChunk,
+    retrieve,
+    extract_citations_from_response,
+)
 
 __all__ = ["chat"]
 
@@ -14,21 +18,21 @@ __all__ = ["chat"]
 def _format_context(chunks: Iterable[RetrievedChunk]) -> str:
     """Format retrieved chunks into a single context block."""
     lines: list[str] = []
-    for c in chunks:
-        # TODO: Better formatting? Maybe the LLM would prefer more academic citations?
+    for i, c in enumerate(chunks, 1):
+        # Format with numbered citations for better reference
         src = f" (source: {c.source})" if c.source else ""
-        lines.append(f"- {c.text}{src}")
+        lines.append(f"[{i}] {c.text}{src}")
     return "\n".join(lines)
 
 
-def chat(query: str) -> dict[str, list[RetrievedChunk] | str]:
+def chat(query: str) -> dict[str, list[RetrievedChunk] | str | list]:
     """Retrieve context and call chat completions API.
 
     Args:
         query (str): The user query string.
 
     Returns:
-        dict[str, list[RetrievedChunk] | str]: The LLM response and retrieved context.
+        dict[str, list[RetrievedChunk] | str | list]: The LLM response, retrieved context, and citations.
     """
     s = get_settings()
 
@@ -41,10 +45,16 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str]:
         You have the ability to add and retrieve content from your knowledge base.
         Only respond to the user with information found in your knowledge base.
         If no relevant information is found, respond with: "Sorry, I don't know."
+        
+        IMPORTANT: When providing information, use numbered citations in your response.
+        For each factual statement, add a superscript number (¹, ², ³, etc.) to indicate 
+        that the information comes from a specific source. Use sequential numbers for different sources.
+        
+        Example: "The mitochondria is commonly referred to as the powerhouse of the cell¹, since it produces ATP through cellular respiration²."
+        
+        Use the context provided to support your statements with numbered citations.
         """
     ).strip()
-
-    # TODO: Citations? Formatting?
 
     context_block = _format_context(ctx)
     user_prompt = f"Context:\n{context_block}\n\nQuestion: {query}"
@@ -66,6 +76,9 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str]:
     )
     answer = completion.choices[0].message.content or ""
 
+    # Extract citations from the response
+    citations = extract_citations_from_response(answer, ctx)
+
     # TODO: Store chat history? User auth/accounts?
 
-    return {"response": answer, "context": ctx}
+    return {"response": answer, "context": ctx, "citations": citations}
