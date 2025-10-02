@@ -4,7 +4,11 @@ from pathlib import Path
 
 import httpx
 
-from src.routes.api.v1.chat import ChatResponse, Citation
+from src.routes.api.v1.chat import ChatResponse, Citation, RetrievedContext
+from src.routes.api.v1.evaluation import (
+    EvaluationMetricInfo,
+    EvaluationResponse,
+)
 from src.routes.api.v1.health import HealthResponse
 from src.routes.api.v1.ingest import (
     IngestDeleteResponse,
@@ -80,12 +84,14 @@ class ApiClient:
         r.raise_for_status()
         return IngestResponse.model_validate_json(r.content)
 
-    def ingest_file(self, file_path: Path, original_name: str = None) -> IngestResponse:
+    def ingest_file(
+        self, file_path: Path, original_name: str | None = None
+    ) -> IngestResponse:
         """Ingest a file by uploading multipart form-data.
 
         Args:
             file_path (Path): Path to the file to ingest.
-            original_name (str, optional): Original filename to use as source name.
+            original_name (str | None): Original filename to use as source name.
 
         Returns:
             IngestResponse: The number of chunks ingested.
@@ -134,3 +140,44 @@ class ApiClient:
         r = self._client.delete(self._url("ingest/all"))
         r.raise_for_status()
         return IngestDeleteResponse.model_validate_json(r.content)
+
+    def list_metrics(self) -> list[EvaluationMetricInfo]:
+        """List available evaluation metrics from the backend."""
+        r = self._client.get(self._url("evaluation/metrics"))
+        r.raise_for_status()
+        data = r.json()
+        return [EvaluationMetricInfo.model_validate(item) for item in data]
+
+    def evaluate(
+        self,
+        *,
+        query: str,
+        answer: str,
+        context: list[RetrievedContext],
+        citations: list[Citation],
+        metrics: list[str] | None = None,
+    ) -> EvaluationResponse:
+        """Evaluate an answer against selected metrics.
+
+        Args:
+            query (str): The original user query.
+            answer (str): The model's answer to evaluate.
+            context (list[RetrievedContext]): List of context chunks used.
+            citations (list[Citation]): List of citations used.
+            metrics (list[str] | None): Optional list of metric keys to evaluate.
+
+        Returns:
+            EvaluationResponse: The evaluation results including any missing metrics.
+        """
+        payload = {
+            "query": query,
+            "answer": answer,
+            "context": [ctx.model_dump() for ctx in context],
+            "citations": [citation.model_dump() for citation in citations],
+        }
+        if metrics:
+            payload["metrics"] = metrics
+
+        r = self._client.post(self._url("evaluation"), json=payload)
+        r.raise_for_status()
+        return EvaluationResponse.model_validate_json(r.content)

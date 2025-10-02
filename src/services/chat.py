@@ -8,8 +8,8 @@ from openai import OpenAI
 from src.config.settings import get_settings
 from src.services.retrieval import (
     RetrievedChunk,
-    retrieve,
     extract_citations_from_response,
+    retrieve,
 )
 
 __all__ = ["chat"]
@@ -32,7 +32,8 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str | list]:
         query (str): The user query string.
 
     Returns:
-        dict[str, list[RetrievedChunk] | str | list]: The LLM response, retrieved context, and citations.
+        dict[str, list[RetrievedChunk] | str | list]: The LLM response, retrieved
+            context, and citations.
     """
     s = get_settings()
 
@@ -53,18 +54,14 @@ def chat(query: str) -> dict[str, list[RetrievedChunk] | str | list]:
         Example: "The mitochondria is commonly referred to as the powerhouse of the cell¹, since it produces ATP through cellular respiration²."
         
         Use the context provided to support your statements with numbered citations.
-        """
+        """  # noqa: E501
     ).strip()
 
     context_block = _format_context(ctx)
     user_prompt = f"Context:\n{context_block}\n\nQuestion: {query}"
 
     api_key = s.openai_api_key.get_secret_value() if s.openai_api_key else "sk-no-key"
-
-    client = OpenAI(
-        base_url=s.openai_base_url,
-        api_key=api_key,
-    )
+    client = OpenAI(api_key=api_key, base_url=s.openai_base_url)
 
     completion = client.chat.completions.create(
         model=s.chat_model,

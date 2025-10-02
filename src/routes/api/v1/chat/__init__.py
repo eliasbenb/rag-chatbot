@@ -29,8 +29,12 @@ class Citation(BaseModel):
     quoted_text: str = Field(..., description="The exact quoted text from the source")
     source: str = Field(..., description="Source document or filename")
     chunk_id: str = Field(..., description="ID of the source chunk")
-    relevance_score: float = Field(..., description="Relevance score of the source chunk")
-    citation_number: int = Field(..., description="Number for this citation (1, 2, 3, etc.)")
+    relevance_score: float = Field(
+        ..., description="Relevance score of the source chunk"
+    )
+    citation_number: int = Field(
+        ..., description="Number for this citation (1, 2, 3, etc.)"
+    )
 
 
 class ChatResponse(BaseModel):

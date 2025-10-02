@@ -80,12 +80,12 @@ def _get_ingestor_for(path: Path) -> BaseFileIngestor | None:
     return None
 
 
-def ingest_files(paths: Iterable[Path], source_name: str = None) -> int:
+def ingest_files(paths: Iterable[Path], source_name: str | None = None) -> int:
     """Ingest supported files from disk using registered ingestors.
 
     Args:
         paths (Iterable[Path]): The file paths to ingest.
-        source_name (str, optional): Override source name for all files.
+        source_name (str | None): Override source name for all files.
 
     Returns:
         int: Number of chunks stored across all files.

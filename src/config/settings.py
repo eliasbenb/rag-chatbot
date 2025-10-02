@@ -70,6 +70,10 @@ class Settings(BaseSettings):
         default="gpt-4o-mini",
         description="Model name for chat completions",
     )
+    evaluate_model: str = Field(
+        default="gpt-4o-mini",
+        description="Model name for LLM-driven evaluation",
+    )
 
     top_k: int = Field(
         default=5,

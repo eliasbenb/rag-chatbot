@@ -37,3 +37,35 @@ def render_sidebar(state: AppState) -> None:
     _render_health_badge(state.client)
 
     st.sidebar.divider()
+
+    refresh_metrics = st.sidebar.button("↻ Refresh evaluation metrics")
+    metrics = st.session_state.get("available_metrics")
+
+    if metrics is None or refresh_metrics:
+        try:
+            metrics = state.client.list_metrics()
+        except Exception:
+            metrics = []
+        st.session_state["available_metrics"] = metrics
+
+    st.sidebar.subheader("Evaluation metrics")
+    if metrics:
+        options = {metric.key: metric for metric in metrics}
+        default_selection = st.session_state.get("selected_metrics")
+        if default_selection is None:
+            default_selection = [metric.key for metric in metrics]
+        selection = st.sidebar.multiselect(
+            "Choose metrics",
+            options=list(options.keys()),
+            default=default_selection,
+            format_func=lambda key: options[key].name,
+        )
+        st.session_state["selected_metrics"] = selection
+        st.sidebar.caption(
+            "Evaluations use the selected metrics and run entirely via an LLM judge."
+        )
+    else:
+        st.sidebar.caption(
+            "Evaluation metrics are unavailable. Check backend connectivity "
+            "or refresh later."
+        )
