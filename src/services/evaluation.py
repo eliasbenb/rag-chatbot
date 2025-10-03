@@ -4,6 +4,7 @@ from collections.abc import Iterable
 
 from openai import OpenAI
 
+import src.adapter.evaluation.metrics  # noqa: F401  # ensure metric registration
 from src.adapter.evaluation.base import (
     EvaluationMetricInfo,
     EvaluationMetricResult,
