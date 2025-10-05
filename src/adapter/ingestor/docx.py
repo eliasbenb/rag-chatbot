@@ -1,8 +1,9 @@
 """Ingestor for DOCX files."""
 
 from pathlib import Path
+from typing import ClassVar
 
-#from docx import Document
+# from docx import Document
 import docx
 
 from src.adapter.ingestor.base import BaseFileIngestor
@@ -11,16 +12,7 @@ from src.adapter.ingestor.base import BaseFileIngestor
 class DocxFileIngestor(BaseFileIngestor):
     """Ingestor for .docx (Microsoft Word) documents."""
 
-    def can_ingest(self, path: Path) -> bool:
-        """Check if the file is a docx file.
-
-        Args:
-            path (Path): The file path to load.
-
-        Returns:
-            bool: true if the file ends in .docx or false if it does not end in .docx
-        """
-        return path.suffix.lower() == ".docx"
+    extensions: ClassVar[set[str]] = {".docx"}
 
     def load(self, path: Path) -> str:
         """Extract text from a docx file.
