@@ -211,3 +211,5 @@ __marimo__/
 
 # Uploads
 uploads/
+
+.DS_Store
