@@ -42,7 +42,7 @@ def render_ingestion(client: ApiClient) -> None:
     with st.expander("Upload file", expanded=True):
         file = st.file_uploader(
             "Upload a document",
-            type=["pdf", "txt"],
+            type=["pdf", "txt","docx", "html", "htm"],
             accept_multiple_files=False,
             key=f"file_uploader_{st.session_state.get('file_uploader_key', 0)}",
         )

@@ -10,6 +10,8 @@ from chromadb.utils import embedding_functions
 
 from src.adapter.ingestor import (
     BaseFileIngestor,
+    DocxFileIngestor,
+    HtmlFileIngestor,
     PdfFileIngestor,
     PlainTextFileIngestor,
 )
@@ -26,6 +28,8 @@ __all__ = [
 _ingestors: list[BaseFileIngestor] = [
     PdfFileIngestor(),
     PlainTextFileIngestor(),
+    DocxFileIngestor(),
+    HtmlFileIngestor(),
 ]
 
 

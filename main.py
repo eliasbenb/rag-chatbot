@@ -8,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from src import __version__
 from src.config.settings import get_settings
 from src.routes import router
+from src.routes.api.v1.chat import router as chat_router
+from src.routes.api.v1.ingest import router as ingest_router
 
 settings = get_settings()
 
@@ -19,6 +21,11 @@ app = FastAPI(
     ),
     version=__version__,
 )
+
+# Mount the ingestion endpoints under /api/v1/ingest
+app.include_router(ingest_router, prefix="/api/v1/ingest")
+# Mount the ingestion endpoints under /api/v1/chat
+app.include_router(chat_router, prefix="/api/v1/chat")
 
 app.add_middleware(
     CORSMiddleware,
