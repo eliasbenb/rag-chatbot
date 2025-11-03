@@ -40,6 +40,7 @@ class ChunkerStrategy(StrEnum):
 
     FIXED = "fixed"
     LLM = "llm"
+    SEMANTIC = "semantic"
 
 
 class Settings(BaseSettings):
@@ -106,6 +107,17 @@ class Settings(BaseSettings):
     chunker_strategy: ChunkerStrategy = Field(
         default=ChunkerStrategy.FIXED,
         description="Chunking adapter to use for ingestion",
+    )
+    semantic_similarity_threshold: float = Field(
+        default=0.7,
+        ge=0.0,
+        le=1.0,
+        description="Minimum similarity threshold for semantic chunking",
+    )
+    min_chunk_size: int = Field(
+        default=100,
+        ge=50,
+        description="Minimum size for a valid semantic chunk",
     )
 
     dev_mode: bool = Field(

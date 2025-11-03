@@ -3,7 +3,7 @@ name = "rag-chatbot"
 version = "0.1.0"
 description = "RAG Chatbot for CS 1980 at the University of Pittsburgh, sponsored by CGI"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11,<3.13"
 
 authors = [
     { name = "Elias Benbourenane", email = "eliasbenbourenane@gmail.com" },
@@ -27,6 +27,10 @@ dependencies = [
     "uvicorn[standard]>=0.35.0",
     "python-docx",
     "beautifulsoup4",
+    "spacy>=3.7.0",
+    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl",
+    "scikit-learn>=1.3.0",
+    "numpy>=1.26,<2",
 ]
 
 [dependency-groups]

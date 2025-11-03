@@ -8,7 +8,12 @@ from pathlib import Path
 import chromadb
 from chromadb.utils import embedding_functions
 
-from src.adapter.chunker import BaseChunker, FixedLengthChunker, LLMChunker
+from src.adapter.chunker import (
+    BaseChunker,
+    FixedLengthChunker,
+    LLMChunker,
+    SemanticChunker,
+)
 from src.adapter.ingestor import (
     BaseFileIngestor,
     DocxFileIngestor,
@@ -163,6 +168,14 @@ def _build_chunker(settings: Settings) -> BaseChunker:
             base_url=settings.openai_base_url,
             target_size=size,
             overlap=overlap,
+        )
+
+    if strategy == ChunkerStrategy.SEMANTIC:
+        return SemanticChunker(
+            size=size,
+            overlap=overlap,
+            similarity_threshold=settings.semantic_similarity_threshold,
+            min_chunk_size=settings.min_chunk_size,
         )
 
     raise ValueError(f"Unsupported chunker strategy: {strategy}")
