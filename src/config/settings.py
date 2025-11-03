@@ -7,7 +7,13 @@ from pathlib import Path
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-__all__ = ["EmbeddingsDevice", "LogLevel", "Settings", "get_settings"]
+__all__ = [
+    "ChunkerStrategy",
+    "EmbeddingsDevice",
+    "LogLevel",
+    "Settings",
+    "get_settings",
+]
 
 
 class EmbeddingsDevice(StrEnum):
@@ -27,6 +33,13 @@ class LogLevel(StrEnum):
     WARNING = "WARNING"
     ERROR = "ERROR"
     CRITICAL = "CRITICAL"
+
+
+class ChunkerStrategy(StrEnum):
+    """Allowed ingestion chunker strategies."""
+
+    FIXED = "fixed"
+    LLM = "llm"
 
 
 class Settings(BaseSettings):
@@ -89,6 +102,10 @@ class Settings(BaseSettings):
         default=100,
         get=3,
         description="Overlap size between chunks when splitting",
+    )
+    chunker_strategy: ChunkerStrategy = Field(
+        default=ChunkerStrategy.FIXED,
+        description="Chunking adapter to use for ingestion",
     )
 
     dev_mode: bool = Field(

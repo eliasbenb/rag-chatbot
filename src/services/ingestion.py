@@ -8,6 +8,7 @@ from pathlib import Path
 import chromadb
 from chromadb.utils import embedding_functions
 
+from src.adapter.chunker import BaseChunker, FixedLengthChunker, LLMChunker
 from src.adapter.ingestor import (
     BaseFileIngestor,
     DocxFileIngestor,
@@ -15,7 +16,7 @@ from src.adapter.ingestor import (
     PdfFileIngestor,
     PlainTextFileIngestor,
 )
-from src.config.settings import get_settings
+from src.config.settings import ChunkerStrategy, Settings, get_settings
 
 __all__ = [
     "delete_all",
@@ -45,27 +46,6 @@ def _make_id(text: str, source: str, idx: int) -> str:
     """Create a stable unique ID for a chunk based on source, index, and text."""
     digest = hashlib.sha1(f"{source}:{idx}:{text[:48]}".encode()).hexdigest()
     return f"{source}-{idx}-{digest[:10]}"
-
-
-def _chunk_text(text: str, size: int, overlap: int) -> list[str]:
-    """Chunk text into overlapping segments of given size and overlap."""
-    chunks: list[str] = []
-    start = 0
-    n = len(text)
-
-    while start < n:
-        end = min(start + size, n)
-        chunk = text[start:end].strip()
-
-        if chunk:
-            chunks.append(chunk)
-        if end == n:
-            break
-
-        start = end - overlap
-        start = max(start, 0)
-
-    return chunks
 
 
 def _get_ingestor_for(path: Path) -> BaseFileIngestor | None:
@@ -123,10 +103,11 @@ def ingest_texts(texts: Iterable[str], source: str = "in-memory") -> int:
         int: Number of chunks stored.
     """
     s = get_settings()
+    chunker = _build_chunker(s)
 
     chunks: list[str] = []
     for t in texts:
-        chunks.extend(_chunk_text(t, s.chunk_size, s.chunk_overlap))
+        chunks.extend(chunker.chunk(t))
     if not chunks:
         return 0
 
@@ -159,6 +140,32 @@ def _get_collection():
         metadata={"hnsw:space": "cosine"},
         embedding_function=embed_fn,
     )
+
+
+def _build_chunker(settings: Settings) -> BaseChunker:
+    """Return an instantiated chunker based on current settings."""
+    strategy = settings.chunker_strategy
+    size = settings.chunk_size
+    overlap = settings.chunk_overlap
+
+    if strategy == ChunkerStrategy.FIXED:
+        return FixedLengthChunker(size=size, overlap=overlap)
+
+    if strategy == ChunkerStrategy.LLM:
+        api_key = (
+            settings.openai_api_key.get_secret_value()
+            if settings.openai_api_key
+            else None
+        )
+        return LLMChunker(
+            model=settings.chat_model,
+            api_key=api_key,
+            base_url=settings.openai_base_url,
+            target_size=size,
+            overlap=overlap,
+        )
+
+    raise ValueError(f"Unsupported chunker strategy: {strategy}")
 
 
 def list_sources() -> list[IngestSource]:
