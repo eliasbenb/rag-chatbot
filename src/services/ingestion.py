@@ -13,6 +13,7 @@ from src.adapter.chunker import (
     FixedLengthChunker,
     LLMChunker,
     SemanticChunker,
+    RecursiveCharacterChunker
 )
 from src.adapter.ingestor import (
     BaseFileIngestor,
@@ -176,6 +177,11 @@ def _build_chunker(settings: Settings) -> BaseChunker:
             overlap=overlap,
             similarity_threshold=settings.semantic_similarity_threshold,
             min_chunk_size=settings.min_chunk_size,
+        )
+    if strategy == ChunkerStrategy.RECURSIVE:
+        return RecursiveCharacterChunker(
+            chunk_size=size,
+            chunk_overlap=overlap,
         )
 
     raise ValueError(f"Unsupported chunker strategy: {strategy}")

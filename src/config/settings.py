@@ -41,6 +41,7 @@ class ChunkerStrategy(StrEnum):
     FIXED = "fixed"
     LLM = "llm"
     SEMANTIC = "semantic"
+    RECURSIVE = "recursive"
 
 
 class Settings(BaseSettings):
