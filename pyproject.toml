@@ -34,7 +34,20 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff>=0.13.0"]
+dev = [
+    "ruff>=0.13.0",
+    "pytest>=7.4",
+    "pytest-asyncio>=0.22",
+    "pytest-mock>=3.11",
+    "respx>=0.20.0",
+    "pytest-cov>=4.1",
+]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
 
 [project.urls]
 Issues = "https://github.com/pitt-cs1980-rag-chatbot/rag-chatbot/issues"

@@ -1,9 +1,18 @@
-"""TEST SCRIPT FOR INGESTION. MUST BE IN ROOT DIRECTORY TO WORK."""
+"""TEST SCRIPT FOR INGESTION. This file is marked as an integration test.
+
+It performs actual ingestion from local sample files and prints counts.
+"""
 
 from pathlib import Path
 
+import pytest
+
 from src.services.ingestion import ingest_files, list_sources
 
+
+pytestmark = pytest.mark.integration
+
+# These paths are examples used by the original script; they may not exist in CI.
 docx_file = Path("/Users/roshnisingh/Downloads/sample.docx")
 html_file = Path("/Users/roshnisingh/Downloads/sample.html")
 
